@@ -1,5 +1,5 @@
 -- Datele inițiale din laboratorul 5. Docker rulează fișierul la primul volum gol.
--- Rularea manuală resetează cele trei tabele; folosiți doar baza laboratorului.
+-- Rularea manuală resetează cele patru tabele; folosiți doar baza laboratorului.
 SET NAMES utf8mb4;
 DROP TABLE IF EXISTS orase;
 CREATE TABLE orase (
@@ -35,5 +35,14 @@ CREATE TABLE jurnal (
   cale VARCHAR(255) NOT NULL,
   status INT NOT NULL,
   durata_ms INT NOT NULL,
+  creat_la DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Laboratorul 6: conturile. Coloana păstrează doar hash-ul bcrypt, niciodată parola.
+DROP TABLE IF EXISTS utilizatori;
+CREATE TABLE utilizatori (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  parola_hash VARCHAR(255) NOT NULL,
   creat_la DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

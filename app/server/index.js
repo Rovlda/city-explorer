@@ -4,6 +4,8 @@ import { pool } from './db.js'
 import { jurnal } from './jurnal.js'
 import statistici from './rute/statistici.js'
 import raportJurnal from './rute/jurnal.js'
+import auth from './rute/auth.js'
+import { cereToken } from './autentificare.js'
 import { destinatieValida, idValid, pentruClient } from './validare.js'
 
 const app = express()
@@ -37,7 +39,7 @@ app.get('/api/destinatii/caut', async (req, res) => {
   res.json(randuri.map(pentruClient))
 })
 
-app.post('/api/destinatii', async (req, res) => {
+app.post('/api/destinatii', cereToken, async (req, res) => {
   if (!destinatieValida(req.body)) {
     return res.status(400).json({ eroare: 'Date invalide. Orașul și țara sunt obligatorii (maximum 100 de caractere), iar zile trebuie să fie un număr întreg între 1 și 30.' })
   }
@@ -51,7 +53,7 @@ app.post('/api/destinatii', async (req, res) => {
   res.status(201).json({ id: String(rezultat.insertId), oras, tara, zile, vizitat: false })
 })
 
-app.patch('/api/destinatii/:id', async (req, res) => {
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
   const { id } = req.params
   if (!idValid(id) || typeof req.body?.vizitat !== 'boolean') {
     return res.status(400).json({ eroare: 'ID invalid sau vizitat diferit de true/false.' })
@@ -65,6 +67,19 @@ app.patch('/api/destinatii/:id', async (req, res) => {
   res.json(pentruClient(randuri[0]))
 })
 
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
+  const { id } = req.params
+  if (!idValid(id)) {
+    return res.status(400).json({ eroare: 'ID invalid.' })
+  }
+  const [rezultat] = await pool.query('DELETE FROM destinatii WHERE id = ?', [id])
+  if (rezultat.affectedRows === 0) {
+    return res.status(404).json({ eroare: 'Destinația nu există.' })
+  }
+  res.status(204).end()
+})
+
+app.use('/api/auth', auth)
 app.use('/api/statistici', statistici)
 app.use('/api/jurnal', raportJurnal)
 app.use((req, res) => res.status(404).json({ eroare: 'Ruta nu există.' }))
